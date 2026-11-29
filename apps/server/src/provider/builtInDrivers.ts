@@ -1,21 +1,21 @@
 import {
   AcpRegistryDriver,
   type AcpRegistryDriverEnv,
-} from "@t3tools/provider-acp-registry/server";
+} from "@pikacode/provider-acp-registry/server";
 import { AntigravityDriver, type AntigravityDriverEnv } from "./Drivers/AntigravityDriver.ts";
 import { ClaudeDriver, type ClaudeDriverEnv } from "./Drivers/ClaudeDriver.ts";
 import { CodexDriver, type CodexDriverEnv } from "./Drivers/CodexDriver.ts";
-import { CursorDriver, type CursorDriverEnv } from "@t3tools/provider-cursor/server";
-import { FxDriver, type FxDriverEnv } from "@t3tools/provider-fx/server";
-import { GrokDriver, type GrokDriverEnv } from "@t3tools/provider-grok/server";
-import { OpenCodeDriver, type OpenCodeDriverEnv } from "@t3tools/provider-opencode/server";
-import { MuseDriver, type MuseDriverEnv } from "@t3tools/provider-muse/server";
-import { PiDriver, type PiDriverEnv } from "@t3tools/provider-pi/server";
+import { CursorDriver, type CursorDriverEnv } from "@pikacode/provider-cursor/server";
+import { FxDriver, type FxDriverEnv } from "@pikacode/provider-fx/server";
+import { GrokDriver, type GrokDriverEnv } from "@pikacode/provider-grok/server";
+import { OpenCodeDriver, type OpenCodeDriverEnv } from "@pikacode/provider-opencode/server";
+import { MuseDriver, type MuseDriverEnv } from "@pikacode/provider-muse/server";
+import { PiDriver, type PiDriverEnv } from "@pikacode/provider-pi/server";
 import type {
   AnyProviderDriver,
   ProviderUsageReaderEnv,
-} from "@t3tools/provider-core/server/driver";
-import { KiroDriver, type KiroDriverEnv } from "@t3tools/provider-kiro/server";
+} from "@pikacode/provider-core/server/driver";
+import { KiroDriver, type KiroDriverEnv } from "@pikacode/provider-kiro/server";
 
 export type BuiltInDriversEnv =
   | AcpRegistryDriverEnv

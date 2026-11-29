@@ -4,14 +4,14 @@ import type {
   WorktreeSetupStage,
   WorktreeSetupStageId,
   WorktreeSetupStageStatus,
-} from "@t3tools/contracts";
+} from "@pikacode/contracts";
 import {
   WORKTREE_SETUP_DETAIL_MAX_LENGTH,
   WORKTREE_SETUP_ERROR_MAX_LENGTH,
   WORKTREE_SETUP_STAGE_ORDER,
   WORKTREE_SETUP_TAIL_LINE_MAX_LENGTH,
-} from "@t3tools/contracts";
-import { splitsSurrogatePair } from "@t3tools/shared/assistantCitations";
+} from "@pikacode/contracts";
+import { splitsSurrogatePair } from "@pikacode/shared/assistantCitations";
 import * as Context from "effect/Context";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";
@@ -68,7 +68,7 @@ export class WorktreeSetupTracker extends Context.Service<
     readonly get: (threadId: ThreadId) => Effect.Effect<WorktreeSetupSnapshot | null>;
     readonly stream: (threadId: ThreadId) => Stream.Stream<WorktreeSetupSnapshot | null>;
   }
->()("t3/project/WorktreeSetupTracker") {}
+>()("pika/project/WorktreeSetupTracker") {}
 
 const TAIL_LINE_LIMIT = 4;
 

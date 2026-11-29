@@ -1,0 +1,17 @@
+{
+  "name": "@pikacode/mobile-terminal-native",
+  "version": "0.0.0",
+  "private": true,
+  "expo-module": {
+    "ios": {
+      "modules": [
+        "PikaTerminalModule"
+      ]
+    },
+    "android": {
+      "modules": [
+        "expo.modules.pikacodeterminal.PikaTerminalModule"
+      ]
+    }
+  }
+}

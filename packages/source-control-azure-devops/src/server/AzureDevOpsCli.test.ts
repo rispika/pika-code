@@ -5,12 +5,12 @@ import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as PlatformError from "effect/PlatformError";
 import { ChildProcessSpawner } from "effect/process";
-import { VcsProcessExitError, VcsProcessSpawnError } from "@t3tools/contracts";
+import { VcsProcessExitError, VcsProcessSpawnError } from "@pikacode/contracts";
 
-import type * as SourceControlHost from "@t3tools/source-control-core/server/SourceControlHost";
-import * as TestSourceControlHost from "@t3tools/source-control-testing/TestSourceControlHost";
-import * as HostProcess from "@t3tools/shared/HostProcess";
-import { SpawnExecutableResolution } from "@t3tools/shared/shell";
+import type * as SourceControlHost from "@pikacode/source-control-core/server/SourceControlHost";
+import * as TestSourceControlHost from "@pikacode/source-control-testing/TestSourceControlHost";
+import * as HostProcess from "@pikacode/shared/HostProcess";
+import { SpawnExecutableResolution } from "@pikacode/shared/shell";
 import { AzureCliInstallLocation, type AzureCliInstall } from "./azureCliLauncher.ts";
 import * as AzureDevOpsCli from "./AzureDevOpsCli.ts";
 import { primaryRemoteUrl, scopeAzureCliArgs } from "./AzureDevOpsCli.ts";
@@ -660,7 +660,7 @@ describe("primaryRemoteUrl", () => {
   const azure = (name: string) => [name, `https://dev.azure.com/${name}/P/_git/R`] as const;
 
   it.each([
-    // Where T3 publishes the branch and creates its pull requests.
+    // Where Pika publishes the branch and creates its pull requests.
     [remotes(azure("upstream"), azure("origin")), azure("origin")[1]],
     [
       remotes(["github", "https://github.com/acme/repo"], azure("zebra"), azure("alpha")),

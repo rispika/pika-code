@@ -1,22 +1,22 @@
 /// <reference lib="dom" />
 import { expect } from "e2e";
 
-import { environmentId, runPromise, test, WEB } from "./t3.ts";
+import { environmentId, runPromise, test, WEB } from "./pika.ts";
 
 test(
   "A thread link pasted after a list code example becomes a chip",
   WEB,
-  async ({ t3, app, browser, screen }) => {
-    const project = await t3.project("demo");
-    const source = await t3.thread({
+  async ({ pika, app, browser, screen }) => {
+    const project = await pika.project("demo");
+    const source = await pika.thread({
       project,
       title: "Release checklist",
       messages: ["Checklist"],
     });
-    const target = await t3.thread({ project, title: "Release notes", messages: ["Notes"] });
+    const target = await pika.thread({ project, title: "Release notes", messages: ["Notes"] });
     const environment = await runPromise(environmentId(app.baseUrl ?? ""));
-    const href = `https://app.t3.codes/threads/${environment}/${encodeURIComponent(source.threadId)}`;
-    await t3.open(target);
+    const href = `https://app.pika.codes/threads/${environment}/${encodeURIComponent(source.threadId)}`;
+    await pika.open(target);
     await screen.getByRole("textbox").tap();
 
     await browser.evaluate((text) => {

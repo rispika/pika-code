@@ -1,12 +1,16 @@
-import type { EnvironmentConnectionPhase } from "@t3tools/client-runtime/connection";
-import { availableScratchWorkspaceRoot } from "@t3tools/client-runtime/operations/projects";
+import type { EnvironmentConnectionPhase } from "@pikacode/client-runtime/connection";
+import { availableScratchWorkspaceRoot } from "@pikacode/client-runtime/operations/projects";
 import {
   isPickableProjectMember,
   isRepositoryRootProject,
-} from "@t3tools/client-runtime/state/project-grouping";
-import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
-import { repositoryGroupingKeyOf, type EnvironmentId, type ServerConfig } from "@t3tools/contracts";
-import { fileBasename } from "@t3tools/shared/path";
+} from "@pikacode/client-runtime/state/project-grouping";
+import type { EnvironmentProject } from "@pikacode/client-runtime/state/shell";
+import {
+  repositoryGroupingKeyOf,
+  type EnvironmentId,
+  type ServerConfig,
+} from "@pikacode/contracts";
+import { fileBasename } from "@pikacode/shared/path";
 
 import { scopedProjectKey } from "../../lib/scopedEntities";
 import type { HomeProjectScope } from "../home/homeThreadList";

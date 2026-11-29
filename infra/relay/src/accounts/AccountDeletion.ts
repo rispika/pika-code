@@ -1,4 +1,4 @@
-import { RelayApi } from "@t3tools/contracts/relay";
+import { RelayApi } from "@pikacode/contracts/relay";
 import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
@@ -32,7 +32,7 @@ import {
   relayManagedTunnelLimits,
   relayMobileDevices,
 } from "../persistence/schema.ts";
-import * as T3ChatAccounts from "../t3chat/T3ChatAccounts.ts";
+import * as PikaChatAccounts from "../pikachat/PikaChatAccounts.ts";
 
 export class AccountDeletionFailed extends Schema.TaggedError<AccountDeletionFailed>()(
   "AccountDeletionFailed",
@@ -44,7 +44,7 @@ export class AccountDeletionFailed extends Schema.TaggedError<AccountDeletionFai
       "clear-held-webhooks",
       "deprovision",
       "delete-rows",
-      "unlink-t3chat",
+      "unlink-pikachat",
     ]),
     cause: Schema.Defect(),
   },
@@ -91,13 +91,13 @@ export class AccountDeletion extends Context.Service<
       AccountDeletionQueueFailed
     >;
   }
->()("t3code-relay/accounts/AccountDeletion") {}
+>()("pikacode-relay/accounts/AccountDeletion") {}
 
 const make = Effect.gen(function* () {
   const db = yield* RelayDb.RelayDb;
   const transactions = yield* RelayDb.RelayTransactions;
   const config = yield* RelayConfiguration.RelayConfiguration;
-  const t3Chat = yield* T3ChatAccounts.T3ChatAccounts;
+  const pikaChat = yield* PikaChatAccounts.PikaChatAccounts;
   const inbox = yield* HookInbox.HookInbox;
   // unlinkEnvironmentRecord reads these from context; capture them once for the service.
   const unlinkContext =
@@ -240,11 +240,11 @@ const make = Effect.gen(function* () {
         ),
       );
 
-    if (t3Chat.available) {
-      // T3 Chat owns the link; only ask it to drop one that exists.
-      yield* t3Chat.getLink({ userId }).pipe(
-        Effect.flatMap((link) => (link === null ? Effect.void : t3Chat.unlink({ userId }))),
-        Effect.mapError(fail("unlink-t3chat")),
+    if (pikaChat.available) {
+      // Pika Chat owns the link; only ask it to drop one that exists.
+      yield* pikaChat.getLink({ userId }).pipe(
+        Effect.flatMap((link) => (link === null ? Effect.void : pikaChat.unlink({ userId }))),
+        Effect.mapError(fail("unlink-pikachat")),
       );
     }
   });

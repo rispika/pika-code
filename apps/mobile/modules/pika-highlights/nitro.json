@@ -1,0 +1,20 @@
+{
+  "$schema": "https://nitro.margelo.com/nitro.schema.json",
+  "cxxNamespace": ["pikahighlights"],
+  "ios": {
+    "iosModuleName": "PikaHighlightsNative"
+  },
+  "android": {
+    "androidNamespace": ["pikahighlights"],
+    "androidCxxLibName": "pikahighlights"
+  },
+  "autolinking": {
+    "PikaHighlights": {
+      "all": {
+        "language": "c++",
+        "implementationClassName": "HybridPikaHighlights"
+      }
+    }
+  },
+  "ignorePaths": ["node_modules", "Vendor"]
+}

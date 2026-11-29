@@ -1,12 +1,12 @@
 import { pipe } from "effect/Function";
-import { IMAGE_DIMENSIONS_HEADER_BYTES } from "@t3tools/shared/imageDimensions";
-import { notebookOutputGroups } from "@t3tools/shared/notebookOutput";
+import { IMAGE_DIMENSIONS_HEADER_BYTES } from "@pikacode/shared/imageDimensions";
+import { notebookOutputGroups } from "@pikacode/shared/notebookOutput";
 import { decodeHTMLAttribute } from "entities";
 import type JSZip from "jszip";
 import {
   terminalOutputCollapseRedraws,
   terminalOutputPlainText,
-} from "@t3tools/shared/terminalOutput";
+} from "@pikacode/shared/terminalOutput";
 
 import { type OfficeWorkerResult, type NotebookCell } from "./officePreviewProtocol";
 import { isPreviewError, PreviewError } from "./previewFailure";
@@ -562,7 +562,7 @@ const RTF_CHARACTERS = new Map([
   ["-", "\u00ad"],
   ["tab", "\t"],
   ["endash", "–"],
-  // oxlint-disable-next-line t3code/no-em-dash-copy -- Preserve the RTF document's punctuation.
+  // oxlint-disable-next-line pikacode/no-em-dash-copy -- Preserve the RTF document's punctuation.
   ["emdash", "—"],
   ["bullet", "•"],
   ["lquote", "‘"],

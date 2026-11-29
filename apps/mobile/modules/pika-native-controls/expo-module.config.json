@@ -1,0 +1,20 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["PikaNativeControlsModule", "PikaKeyboardCommandsModule"],
+    "appDelegateSubscribers": [
+      "PikaWorkspaceOrientationSubscriber",
+      "PikaMenuDismissTouchGateSubscriber",
+      "PikaBackgroundGraceSubscriber"
+    ]
+  },
+  "android": {
+    "modules": [
+      "expo.modules.pikacodenativecontrols.PikaNativeControlsModule",
+      "expo.modules.pikacodenativecontrols.PikaWorkspaceNavigationModule",
+      "expo.modules.pikacodenativecontrols.PikaKeyboardCommandsModule",
+      "expo.modules.pikacodenativecontrols.PikaFoldPostureModule",
+      "expo.modules.pikacodenativecontrols.PikaSecretInputModule"
+    ]
+  }
+}

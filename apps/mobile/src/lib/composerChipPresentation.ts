@@ -1,6 +1,6 @@
-import { formatAttachmentSize } from "@t3tools/client-runtime/state/attachments";
-import { imageMimeType } from "@t3tools/shared/image";
-import { videoMimeType } from "@t3tools/shared/video";
+import { formatAttachmentSize } from "@pikacode/client-runtime/state/attachments";
+import { imageMimeType } from "@pikacode/shared/image";
+import { videoMimeType } from "@pikacode/shared/video";
 
 import { m, type MessageResolver } from "../i18n/messages";
 

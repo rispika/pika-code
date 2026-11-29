@@ -1,4 +1,4 @@
-import type { KeybindingShortcut } from "@t3tools/contracts";
+import type { KeybindingShortcut } from "@pikacode/contracts";
 
 // Matching only: the desktop preview guest bundles this file without the rest of the
 // keybindings module, so it stays free of parsing, defaults, and contracts runtime code.
@@ -31,7 +31,7 @@ export const EVENT_CODE_SHORTCUT_KEYS: Readonly<Record<string, string>> = {
   Digit0: "0",
   Digit1: "1",
   Digit2: "2",
-  Digit3: "3",
+  Digipika: "3",
   Digit4: "4",
   Digit5: "5",
   Digit6: "6",

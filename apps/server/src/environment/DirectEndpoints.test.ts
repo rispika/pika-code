@@ -1,6 +1,6 @@
 import * as NodeFileSystem from "@effect/platform-node/NodeFileSystem";
 import * as NodeServices from "@effect/platform-node/NodeServices";
-import { EnvironmentId } from "@t3tools/contracts";
+import { EnvironmentId } from "@pikacode/contracts";
 import { it as effectIt } from "@effect/vitest";
 import type * as NodeOS from "node:os";
 import * as Effect from "effect/Effect";
@@ -184,7 +184,7 @@ describe("resolveBoundEndpoints", () => {
       "Renamed network": virtualInterface("192.168.151.1", "00:50:56:c0:00:08"),
       guest1: virtualInterface("192.168.1.30", "08:00:27:5e:1a:22"),
       guest2: virtualInterface("192.168.1.31", "00:50:56:2b:8c:01"),
-      guest3: virtualInterface("192.168.1.32", "00:0c:29:4f:8e:35"),
+      guespika: virtualInterface("192.168.1.32", "00:0c:29:4f:8e:35"),
       guest4: virtualInterface("192.168.1.33", "00:50:56:80:8c:01"),
     };
     const input = { host: "0.0.0.0", port: 3773, interfaces };
@@ -282,7 +282,7 @@ describe("readIsolatedLinuxBridges", () => {
   effectIt.effect("finds bridges whose ports never reach a NIC, under any name", () =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;
-      const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-sysfs-" });
+      const root = yield* fs.makeTempDirectoryScoped({ prefix: "pika-sysfs-" });
       const dirs = [
         "eth0/device",
         "eth1/device",
@@ -331,7 +331,7 @@ const layerTailscaleUp = Layer.succeed(
   ),
 );
 
-const T3_DESCRIPTOR_BODY = JSON.stringify({
+const PIKA_DESCRIPTOR_BODY = JSON.stringify({
   environmentId: "serve-test",
   label: "Serve test",
   platform: { os: "darwin", arch: "arm64" },
@@ -342,7 +342,7 @@ const T3_DESCRIPTOR_BODY = JSON.stringify({
 const serveProbeResponse = (request: HttpClientRequest.HttpClientRequest, status: number) =>
   HttpClientResponse.fromWeb(
     request,
-    new Response(status === 200 ? T3_DESCRIPTOR_BODY : null, { status }),
+    new Response(status === 200 ? PIKA_DESCRIPTOR_BODY : null, { status }),
   );
 
 const layerServeProbe = (status: number) =>
@@ -362,7 +362,7 @@ const layerServeConfig = (host = "127.0.0.1") =>
       tailscaleServePort: 443,
     })),
   ).pipe(
-    Layer.provide(ServerConfig.layerTest(process.cwd(), { prefix: "t3-direct-" })),
+    Layer.provide(ServerConfig.layerTest(process.cwd(), { prefix: "pika-direct-" })),
     Layer.provide(NodeServices.layer),
     Layer.merge(
       Layer.succeed(ServerEnvironment.ServerEnvironment, {

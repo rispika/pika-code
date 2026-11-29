@@ -2,6 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 import * as Schema from "effect/Schema";
 
 import { type CommandId, ProjectId } from "./baseSchemas.ts";
+import { normalizeEgressIp } from "./networkProxy.ts";
 import {
   ProviderDriverKind,
   ProviderInstanceEnvironment,
@@ -53,6 +54,51 @@ it("drops theme defaults from a client's settings patch", () => {
       defaultAppearanceSetAt: "2026-11-13T00:00:00.000Z",
     }),
   ).toEqual({ newWorktreesStartFromOrigin: false });
+});
+
+describe("network proxy settings", () => {
+  it("defaults existing settings to ambient system proxy configuration", () => {
+    expect(decodeServerSettings({}).networkProxy).toEqual({
+      mode: "system",
+      url: "",
+      username: "",
+      password: "",
+      bypass: ["localhost", "127.0.0.1", "::1"],
+    });
+  });
+
+  it("accepts supported proxy schemes and rejects embedded credentials", () => {
+    const proxy = {
+      mode: "proxy",
+      url: "socks5://proxy.example:1080",
+      username: "alice",
+      password: "secret",
+      bypass: ["localhost", "*.internal"],
+    };
+    expect(decodeServerSettingsPatch({ networkProxy: proxy }).networkProxy).toEqual(proxy);
+    expect(() =>
+      decodeServerSettingsPatch({
+        networkProxy: { ...proxy, url: "http://alice:secret@proxy.example:8080" },
+      }),
+    ).toThrow();
+    expect(() =>
+      decodeServerSettingsPatch({
+        networkProxy: { ...proxy, url: "ftp://proxy.example:21" },
+      }),
+    ).toThrow();
+  });
+
+  it("round-trips a required IP and rejects hostnames and abbreviated IPv4", () => {
+    const proxy = decodeServerSettings({}).networkProxy;
+    const patch = { networkProxy: { ...proxy, expectedEgressIp: "2001:0db8::0001" } };
+    expect(decodeServerSettingsPatch(encodeServerSettingsPatch(patch))).toEqual(patch);
+    expect(normalizeEgressIp(patch.networkProxy.expectedEgressIp)).toBe("2001:db8::1");
+    for (const expectedEgressIp of ["example.com", "127.1", "::1/128"]) {
+      expect(() =>
+        decodeServerSettingsPatch({ networkProxy: { ...proxy, expectedEgressIp } }),
+      ).toThrow();
+    }
+  });
 });
 
 describe("storage cleanup settings", () => {

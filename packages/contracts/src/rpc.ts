@@ -490,6 +490,7 @@ import {
 } from "./sourceControl.ts";
 import { VcsError } from "./vcs.ts";
 import { Project, ProjectMutation, ProjectMutationError } from "./project.ts";
+import { NetworkProxyTestResult, NetworkStatus } from "./networkProxy.ts";
 
 export const WS_METHODS = {
   projectsListEntries: "projects.listEntries",
@@ -592,6 +593,9 @@ export const WS_METHODS = {
 
   serverProbe: "server.probe",
   serverGetConfig: "server.getConfig",
+  serverGetNetworkStatus: "server.getNetworkStatus",
+  serverClearNetworkRequests: "server.clearNetworkRequests",
+  serverTestNetworkProxy: "server.testNetworkProxy",
   serverGetNpmRelease: "server.getNpmRelease",
   serverRefreshProviders: "server.refreshProviders",
   serverGetProviderRuntimeModeLimits: "server.getProviderRuntimeModeLimits",
@@ -775,6 +779,23 @@ const WsServerGetConfigRpc = Rpc.make(WS_METHODS.serverGetConfig, {
   payload: Schema.Struct({}),
   success: ServerConfig,
   error: Schema.Union([KeybindingsConfigError, ServerSettingsError, EnvironmentAuthorizationError]),
+});
+
+const WsServerGetNetworkStatusRpc = Rpc.make(WS_METHODS.serverGetNetworkStatus, {
+  payload: Schema.Struct({}),
+  success: NetworkStatus,
+  error: Schema.Union([ServerSettingsError, EnvironmentAuthorizationError]),
+});
+
+const WsServerClearNetworkRequestsRpc = Rpc.make(WS_METHODS.serverClearNetworkRequests, {
+  payload: Schema.Struct({}),
+  error: EnvironmentAuthorizationError,
+});
+
+const WsServerTestNetworkProxyRpc = Rpc.make(WS_METHODS.serverTestNetworkProxy, {
+  payload: Schema.Struct({}),
+  success: NetworkProxyTestResult,
+  error: Schema.Union([ServerSettingsError, EnvironmentAuthorizationError]),
 });
 
 export const WsServerRefreshProvidersRpc = Rpc.make(WS_METHODS.serverRefreshProviders, {
@@ -2500,7 +2521,7 @@ const WsSubscribeResourceTelemetryRpc = Rpc.make(WS_METHODS.subscribeResourceTel
 });
 
 export class RpcScopeAuthorization extends RpcMiddleware.Service<RpcScopeAuthorization>()(
-  "t3/contracts/RpcScopeAuthorization",
+  "pika/contracts/RpcScopeAuthorization",
   { error: EnvironmentAuthorizationError },
 ) {}
 
@@ -2522,6 +2543,9 @@ export const WsRpcGroup = RpcGroup.make(
   WsGuestShareCreateRpc,
   WsServerProbeRpc,
   WsServerGetConfigRpc,
+  WsServerGetNetworkStatusRpc,
+  WsServerClearNetworkRequestsRpc,
+  WsServerTestNetworkProxyRpc,
   WsServerRefreshProvidersRpc,
   WsServerUpdateProviderRpc,
   WsProviderConsumeResetCreditRpc,

@@ -1,4 +1,4 @@
-import { isMacPlatform, US_SHIFTED_TO_UNSHIFTED_KEYS } from "@t3tools/shared/keybindings";
+import { isMacPlatform, US_SHIFTED_TO_UNSHIFTED_KEYS } from "@pikacode/shared/keybindings";
 
 // This order mirrors GhosttyKey in ghostty/vt/key/event.h. The values are
 // intentionally derived from the official W3C-aligned enum instead of
@@ -13,7 +13,7 @@ const ghosttyKeyboardCodes = [
   "Digit0",
   "Digit1",
   "Digit2",
-  "Digit3",
+  "Digipika",
   "Digit4",
   "Digit5",
   "Digit6",
