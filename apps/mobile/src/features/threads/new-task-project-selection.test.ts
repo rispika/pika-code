@@ -1,7 +1,7 @@
-import { EnvironmentId, ProjectId } from "@t3tools/contracts";
+import { EnvironmentId, ProjectId } from "@pikacode/contracts";
 import { describe, expect, it } from "vite-plus/test";
 
-import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
+import type { EnvironmentProject } from "@pikacode/client-runtime/state/shell";
 import { buildHomeProjectScopes, type HomeProjectScope } from "../home/homeThreadList";
 import {
   getProjectScopeSelectionTarget,
@@ -47,8 +47,8 @@ function makeProject(
 
 function makeScope(projects: ReadonlyArray<EnvironmentProject>): HomeProjectScope {
   return {
-    key: "github.com/t3tools/t3code",
-    title: "T3 Code",
+    key: "github.com/rispika/pika-code",
+    title: "Pika Code",
     representative: projects[0]!,
     projects,
     projectRefs: projects.map((project) => ({
@@ -62,7 +62,7 @@ function makeScope(projects: ReadonlyArray<EnvironmentProject>): HomeProjectScop
 
 describe("getProjectScopeSelectionTarget", () => {
   it("chooses an open copy of a repository over an archived copy on the preferred machine", () => {
-    const repo = { repositoryKey: "github.com/t3tools/t3code" };
+    const repo = { repositoryKey: "github.com/rispika/pika-code" };
     const archived = {
       ...makeProject("archived-copy", "mac", repo),
       archivedAt: "2026-07-02T00:00:00.000Z",
@@ -85,8 +85,8 @@ describe("getProjectScopeSelectionTarget", () => {
   });
 
   it("prefers a connected copy of a project that spans environments", () => {
-    const mac = makeProject("t3code", "mac");
-    const server = makeProject("t3code", "server");
+    const mac = makeProject("pikacode", "mac");
+    const server = makeProject("pikacode", "server");
     const target = (connected: ReadonlyArray<string>, preferred: string | null = null) =>
       getProjectScopeSelectionTarget(
         makeScope([mac, server]),
@@ -128,90 +128,92 @@ describe("getProjectScopeSelectionTarget", () => {
 
 describe("newTaskFilteredProject", () => {
   it("never starts in an archived copy of the filtered project", () => {
-    const mac = { ...makeProject("t3code", "mac"), archivedAt: "2026-01-01T00:00:00.000Z" };
-    const server = makeProject("t3code", "server");
+    const mac = { ...makeProject("pikacode", "mac"), archivedAt: "2026-01-01T00:00:00.000Z" };
+    const server = makeProject("pikacode", "server");
     expect(
       newTaskFilteredProject(
         makeScope([mac, server]),
         null,
         new Set([mac.environmentId, server.environmentId]),
-        { environmentId: "mac", projectId: "t3code" },
+        { environmentId: "mac", projectId: "pikacode" },
       ),
-    ).toEqual({ environmentId: "server", projectId: "t3code" });
+    ).toEqual({ environmentId: "server", projectId: "pikacode" });
   });
 
   it("prefers the remembered copy of the filtered project", () => {
-    const mac = makeProject("t3code", "mac");
-    const server = makeProject("t3code", "server");
+    const mac = makeProject("pikacode", "mac");
+    const server = makeProject("pikacode", "server");
     const connected = new Set([mac.environmentId, server.environmentId]);
     const filtered = (last?: { readonly environmentId: string; readonly projectId: string }) =>
       newTaskFilteredProject(makeScope([mac, server]), null, connected, last);
-    expect(filtered({ environmentId: "server", projectId: "t3code" })).toEqual({
+    expect(filtered({ environmentId: "server", projectId: "pikacode" })).toEqual({
       environmentId: "server",
-      projectId: "t3code",
+      projectId: "pikacode",
     });
     expect(filtered({ environmentId: "server", projectId: "other" })).toEqual({
       environmentId: "mac",
-      projectId: "t3code",
+      projectId: "pikacode",
     });
   });
 });
 
 describe("resolveEnvironmentProjectMatch", () => {
   it("follows the same repository onto the target machine", () => {
-    const selected = makeProject("t3code", "mac", { repositoryKey: "github.com/t3tools/t3code" });
+    const selected = makeProject("pikacode", "mac", {
+      repositoryKey: "github.com/rispika/pika-code",
+    });
     const target = [
-      makeProject("other", "server", { repositoryKey: "github.com/t3tools/other" }),
-      makeProject("t3code-clone", "server", { repositoryKey: "github.com/t3tools/t3code" }),
+      makeProject("other", "server", { repositoryKey: "github.com/pikacode/other" }),
+      makeProject("pikacode-clone", "server", { repositoryKey: "github.com/rispika/pika-code" }),
     ];
     expect(resolveEnvironmentProjectMatch(target, selected)).toBe(target[1]);
     expect(isSameRepository(target[1]!, selected)).toBe(true);
   });
 
   it("falls back to workspace basename, then title, for unindexed projects", () => {
-    const selected = makeProject("t3code", "mac", { workspaceRoot: "/Users/me/t3code" });
+    const selected = makeProject("pikacode", "mac", { workspaceRoot: "/Users/me/pikacode" });
     const byBasename = [
       makeProject("other", "server"),
-      makeProject("srv", "server", { workspaceRoot: "/home/me/t3code" }),
+      makeProject("srv", "server", { workspaceRoot: "/home/me/pikacode" }),
     ];
     expect(resolveEnvironmentProjectMatch(byBasename, selected)).toBe(byBasename[1]);
     expect(isSameRepository(byBasename[1]!, selected)).toBe(false);
 
     const byTitle = [
       makeProject("other", "server"),
-      makeProject("srv", "server", { title: "t3code" }),
+      makeProject("srv", "server", { title: "pikacode" }),
     ];
     expect(resolveEnvironmentProjectMatch(byTitle, selected)).toBe(byTitle[1]);
   });
 
   it("matches workspace folder names across Windows and POSIX hosts", () => {
     const windows = makeProject("win", "windows", {
-      title: "T3 Code",
-      workspaceRoot: "C:\\Users\\me\\t3code",
+      title: "Pika Code",
+      workspaceRoot: "C:\\Users\\me\\pikacode",
     });
     const mac = makeProject("mac", "mac", {
-      title: "t3 (mac)",
-      workspaceRoot: "/Users/me/t3code/",
+      title: "pika (mac)",
+      workspaceRoot: "/Users/me/pikacode/",
     });
     const other = makeProject("other", "server");
 
     expect(resolveEnvironmentProjectMatch([other, mac], windows)).toBe(mac);
     expect(resolveEnvironmentProjectMatch([other, windows], mac)).toBe(windows);
-    const otherDrive = makeProject("d", "windows-2", { workspaceRoot: "D:/src/t3code" });
+    const otherDrive = makeProject("d", "windows-2", { workspaceRoot: "D:/src/pikacode" });
     expect(resolveEnvironmentProjectMatch([other, otherDrive], windows)).toBe(otherDrive);
   });
 
   it("does not treat a known different repository as a basename or title match", () => {
-    const selected = makeProject("t3code", "mac", {
-      repositoryKey: "github.com/t3tools/t3code",
-      workspaceRoot: "/Users/me/t3code",
+    const selected = makeProject("pikacode", "mac", {
+      repositoryKey: "github.com/rispika/pika-code",
+      workspaceRoot: "/Users/me/pikacode",
     });
     const fork = makeProject("fork", "server", {
-      repositoryKey: "github.com/someone/t3code",
-      title: "t3code",
-      workspaceRoot: "/home/me/t3code",
+      repositoryKey: "github.com/someone/pikacode",
+      title: "pikacode",
+      workspaceRoot: "/home/me/pikacode",
     });
-    const unindexed = makeProject("unindexed", "server", { workspaceRoot: "/srv/t3code" });
+    const unindexed = makeProject("unindexed", "server", { workspaceRoot: "/srv/pikacode" });
     expect(resolveEnvironmentProjectMatch([fork, unindexed], selected)).toBe(unindexed);
     expect(resolveEnvironmentProjectMatch([fork], selected)).toBe(fork);
     expect(isSameRepository(fork, selected)).toBe(false);
@@ -223,14 +225,14 @@ describe("workspaceFolderName", () => {
     for (const root of ["", "/", "\\", "C:", "C:\\", "c:/"]) {
       expect(workspaceFolderName(root)).toBeNull();
     }
-    expect(workspaceFolderName("C:\\Users\\me\\t3code\\")).toBe("t3code");
+    expect(workspaceFolderName("C:\\Users\\me\\pikacode\\")).toBe("pikacode");
     expect(workspaceFolderName("\\\\server\\share")).toBe("share");
-    expect(workspaceFolderName("/home/me/t3code//")).toBe("t3code");
+    expect(workspaceFolderName("/home/me/pikacode//")).toBe("pikacode");
   });
 });
 
 describe("resolveDraftProjectSelection", () => {
-  const projects = [makeProject("t3code"), makeProject("t3code-2")];
+  const projects = [makeProject("pikacode"), makeProject("pikacode-2")];
   const draft = { incomingShareId: undefined, pickerClosed: false };
 
   it("opens the picker instead of auto-selecting the only project", () => {
@@ -259,7 +261,7 @@ describe("resolveDraftProjectSelection", () => {
 
   it("keeps the draft when the picker closes after a choice", () => {
     expect(
-      resolveDraftProjectSelection("environment:t3code-2", projects, [makeScope(projects)], {
+      resolveDraftProjectSelection("environment:pikacode-2", projects, [makeScope(projects)], {
         ...draft,
         pickerClosed: true,
       }),
@@ -282,7 +284,7 @@ describe("resolveDraftProjectSelection", () => {
       incomingShareId: "share",
       pickerClosed: false,
       useLastProject: undefined,
-      lastProject: { environmentId: "environment", projectId: "t3code-2" },
+      lastProject: { environmentId: "environment", projectId: "pikacode-2" },
     };
     expect(resolveDraftProjectSelection(null, projects, scopes, shareDraft)).toEqual({
       kind: "select",

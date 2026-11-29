@@ -7,10 +7,10 @@ import {
   type ProviderInstanceConfig,
   type ProviderInstanceConfigMap,
   ServerSettings,
-} from "@t3tools/contracts";
+} from "@pikacode/contracts";
 import * as NodeUtil from "node:util";
 
-import * as HostProcess from "@t3tools/shared/HostProcess";
+import * as HostProcess from "@pikacode/shared/HostProcess";
 import type * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -19,6 +19,7 @@ import type * as SqlClient from "effect/sql/SqlClient";
 import * as Path from "effect/Path";
 import * as Stream from "effect/Stream";
 
+import { ProviderDriverError } from "@pikacode/provider-core/server/errors";
 import * as ManagedProviders from "../policy/managedProviders.ts";
 import * as Settings from "../serverSettings.ts";
 import * as SecretResolver from "../secrets/SecretResolver.ts";
@@ -26,12 +27,13 @@ import { BUILT_IN_DRIVERS, type BuiltInDriversEnv } from "./builtInDrivers.ts";
 import * as ProviderInstanceRegistry from "./ProviderInstanceRegistry.ts";
 import * as ProviderInstanceRegistryMutator from "./ProviderInstanceRegistryMutator.ts";
 import * as ProviderOrchestrationAdapterInfrastructure from "./ProviderOrchestrationAdapterInfrastructure.ts";
-import * as AcpRegistrySupport from "@t3tools/provider-acp-registry/server/AcpRegistrySupport";
+import * as AcpRegistrySupport from "@pikacode/provider-acp-registry/server/AcpRegistrySupport";
 import * as ProviderHostLive from "./ProviderHostLive.ts";
-import type * as ProviderHost from "@t3tools/provider-core/server/ProviderHost";
+import type * as ProviderHost from "@pikacode/provider-core/server/ProviderHost";
 import type * as BackgroundPolicy from "../background/BackgroundPolicy.ts";
 import * as ServerConfig from "../config.ts";
 import type * as PortScanner from "../preview/PortScanner.ts";
+import * as NetworkProxy from "../NetworkProxy.ts";
 
 type ProviderInstanceRegistryHydrationEnv =
   | Exclude<
@@ -49,6 +51,7 @@ type ProviderInstanceRegistryHydrationEnv =
   | SecureRandom.SecureRandom
   // The Claude runner counts its CLIs as running agents for port discovery.
   | PortScanner.PortDiscovery
+  | NetworkProxy.NetworkProxy
   // Adapter ids read which subagent threads predate short ids.
   | SqlClient.SqlClient;
 
@@ -179,6 +182,7 @@ export const layer: Layer.Layer<
 > = Layer.unwrap(
   Effect.gen(function* () {
     const serverSettings = yield* Settings.ServerSettingsService;
+    const networkProxy = yield* NetworkProxy.NetworkProxy;
     yield* seedDevReplayInstance().pipe(
       Effect.catchCause((cause) => Effect.logWarning("Dev replay agent unavailable", cause)),
     );
@@ -202,6 +206,24 @@ export const layer: Layer.Layer<
     const layerMutable = ProviderInstanceRegistry.layer({
       drivers: BUILT_IN_DRIVERS,
       configMap: initialConfigMap,
+      prepareEnvironment: ({ driver, instanceId, environment }) => {
+        if (instanceId === DEV_REPLAY_INSTANCE_ID) return Effect.succeed(environment);
+        const overrides = Object.fromEntries(
+          environment
+            .filter(({ name }) => /^(?:(?:https?|wss?|all|no)_proxy)$/iu.test(name))
+            .map(({ name, value }) => [name, value]),
+        );
+        return networkProxy.providerProxyEnvironment(driver, overrides).pipe(
+          Effect.map((proxy) => [
+            ...environment.filter(({ name }) => !Object.hasOwn(proxy, name.toUpperCase())),
+            ...Object.entries(proxy).map(([name, value]) => ({ name, value, sensitive: false })),
+          ]),
+          Effect.mapError(
+            (cause) =>
+              new ProviderDriverError({ driver, instanceId, detail: cause.message, cause }),
+          ),
+        );
+      },
       blockedReason: (driver) =>
         ManagedProviders.disallowedDriverReason(serverSettings.managedPolicy, driver),
     }).pipe(

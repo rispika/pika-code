@@ -1,5 +1,5 @@
 import { DEFAULT_THEMES, preloadHighlighter } from "@pierre/diffs";
-import { EnvironmentId, ThreadId, type ProjectReadFileResult } from "@t3tools/contracts";
+import { EnvironmentId, ThreadId, type ProjectReadFileResult } from "@pikacode/contracts";
 import { AsyncResult } from "effect/reactivity";
 import { StrictMode, type ReactNode } from "react";
 import { describe, expect, it, vi } from "vite-plus/test";
@@ -21,14 +21,14 @@ const state = vi.hoisted(() => ({
   assetUrlForRevision: null as
     | ((revision: string | null | undefined) => import("~/assets/assetUrls").AssetUrlState)
     | null,
-  assetResources: [] as Array<import("@t3tools/contracts").AssetResource>,
+  assetResources: [] as Array<import("@pikacode/contracts").AssetResource>,
   mintUrl: vi.fn<() => Promise<string | null>>(),
   browserAssetMints: 0,
   openedBrowserUrls: [] as string[],
   diffWorkersReady: true,
 }));
 
-vi.mock(import("@t3tools/client-runtime/state/runtime"), async (original) => ({
+vi.mock(import("@pikacode/client-runtime/state/runtime"), async (original) => ({
   ...(await original()),
   runAtomCommand: ((_registry: unknown, _command: unknown, request: unknown) =>
     state.writeFile(request)) as never,
@@ -73,7 +73,7 @@ vi.mock(import("~/assets/assetUrls"), async (original) => ({
   useAssetUrlRefresh: () => state.mintUrl,
   useAssetUrlState: (
     _environmentId: unknown,
-    resource: import("@t3tools/contracts").AssetResource | null,
+    resource: import("@pikacode/contracts").AssetResource | null,
     revision?: string | null,
   ) => {
     if (resource) state.assetResources.push(resource);
@@ -188,12 +188,12 @@ import { PREVIEW_PAGE_ROWS } from "./largeTextProtocol";
 import { PreviewPositionKey } from "./previewPosition";
 import VirtualTablePreview from "./VirtualTablePreview";
 import { ChunkedMarkdown } from "./ChunkedMarkdown";
-import { splitMarkdown } from "@t3tools/shared/markdownChunks";
+import { splitMarkdown } from "@pikacode/shared/markdownChunks";
 
 const environmentId = EnvironmentId.make("markdown-preview-test");
 const threadRef = { environmentId, threadId: ThreadId.make("thread") };
 function setup() {
-  const keys = ["t3code.fileExplorerOpen", "t3code.renderMarkdown"];
+  const keys = ["pikacode.fileExplorerOpen", "pikacode.renderMarkdown"];
   const previous = keys.map((key) => localStorage.getItem(key));
   localStorage.setItem(keys[0]!, "false");
   localStorage.setItem(keys[1]!, "true");
@@ -330,7 +330,7 @@ describe("source file focus", () => {
 
   it("focuses the editor when a file row is clicked or activated with Enter", async () => {
     using _settings = setup();
-    localStorage.setItem("t3code.fileExplorerOpen", "true");
+    localStorage.setItem("pikacode.fileExplorerOpen", "true");
     const style = document.createElement("style");
     style.textContent = appCss;
     document.head.append(style);
@@ -569,7 +569,7 @@ describe("source file scroll", () => {
       expectedIncludedLine,
     }) => {
       using _settings = setup();
-      localStorage.setItem("t3code.renderMarkdown", "false");
+      localStorage.setItem("pikacode.renderMarkdown", "false");
       const style = document.createElement("style");
       style.textContent = appCss;
       document.head.append(style);
@@ -875,7 +875,7 @@ describe("workspace HTML preview refresh", () => {
     },
   ])("$label", async ({ workspaceMutationId, withFileRevision }) => {
     using _settings = setup();
-    localStorage.setItem("t3code.fileExplorerOpen", "true");
+    localStorage.setItem("pikacode.fileExplorerOpen", "true");
     state.file = {
       relativePath: "page.html",
       contents: "<h1>v1</h1>",

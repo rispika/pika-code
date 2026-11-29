@@ -11,7 +11,7 @@ import {
   type ServerProvider,
   type SettingsSecretSlot,
   withSettingsSecrets,
-} from "@t3tools/contracts";
+} from "@pikacode/contracts";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Equal from "effect/Equal";
@@ -25,11 +25,12 @@ import * as Scope from "effect/Scope";
 import * as Semaphore from "effect/Semaphore";
 import * as Stream from "effect/Stream";
 
-import * as SecretResolver from "@t3tools/secret-provider-core/server/SecretResolver";
+import * as SecretResolver from "@pikacode/secret-provider-core/server/SecretResolver";
 
+import type { ProviderDriverError } from "@pikacode/provider-core/server/errors";
 import { buildUnavailableProviderSnapshot } from "./unavailableProviderSnapshot.ts";
 import * as ProviderInstanceRegistryMutator from "./ProviderInstanceRegistryMutator.ts";
-import type { AnyProviderDriver, ProviderInstance } from "@t3tools/provider-core/server/driver";
+import type { AnyProviderDriver, ProviderInstance } from "@pikacode/provider-core/server/driver";
 
 export class ProviderInstanceRegistry extends Context.Service<
   ProviderInstanceRegistry,
@@ -43,7 +44,7 @@ export class ProviderInstanceRegistry extends Context.Service<
     readonly streamChanges: Stream.Stream<void>;
     readonly subscribeChanges: Effect.Effect<PubSub.Subscription<void>, never, Scope.Scope>;
   }
->()("t3/provider/ProviderInstanceRegistry") {}
+>()("pika/provider/ProviderInstanceRegistry") {}
 
 interface InstanceSecrets {
   readonly environment: ResolvedProviderInstanceEnvironment;
@@ -257,9 +258,16 @@ const isEntryEnabled = Effect.fn("ProviderInstanceRegistry.isEntryEnabled")(func
   return Option.isSome(decoded) && resolveEntryEnabled(entry, decoded.value);
 });
 
+type PrepareProviderEnvironment = (input: {
+  readonly driver: ProviderDriverKind;
+  readonly instanceId: ProviderInstanceId;
+  readonly environment: ResolvedProviderInstanceEnvironment;
+}) => Effect.Effect<ResolvedProviderInstanceEnvironment, ProviderDriverError, Scope.Scope>;
+
 const buildEntry = Effect.fn("ProviderInstanceRegistry.buildEntry")(function* <R>(input: {
   readonly driversById: ReadonlyMap<ProviderDriverKind, AnyProviderDriver<R>>;
   readonly blockedReason: BlockedReason;
+  readonly prepareEnvironment?: PrepareProviderEnvironment | undefined;
   readonly parentScope: Scope.Scope;
   readonly instanceId: ProviderInstanceId;
   readonly rawInstanceId: string;
@@ -375,20 +383,32 @@ const buildEntry = Effect.fn("ProviderInstanceRegistry.buildEntry")(function* <R
   const childScope = yield* Scope.fork(parentScope);
   let usageAccess = entry.usageAccess === "allowed";
 
-  const createResult = yield* driver
-    .create({
-      instanceId,
-      displayName: entry.displayName,
-      accentColor: entry.accentColor,
-      environment: secrets.environment,
-      enabled,
-      usageAccess: Effect.sync(() => usageAccess),
-      config:
-        secrets.config.length === 0
-          ? typedConfig
-          : withSettingsSecrets(typedConfig, secrets.config),
-    })
-    .pipe(Effect.provideService(Scope.Scope, childScope), Effect.result);
+  const createResult = yield* (
+    input.prepareEnvironment
+      ? input.prepareEnvironment({
+          driver: entry.driver,
+          instanceId,
+          environment: secrets.environment,
+        })
+      : Effect.succeed(secrets.environment)
+  ).pipe(
+    Effect.flatMap((environment) =>
+      driver.create({
+        instanceId,
+        displayName: entry.displayName,
+        accentColor: entry.accentColor,
+        environment,
+        enabled,
+        usageAccess: Effect.sync(() => usageAccess),
+        config:
+          secrets.config.length === 0
+            ? typedConfig
+            : withSettingsSecrets(typedConfig, secrets.config),
+      }),
+    ),
+    Effect.provideService(Scope.Scope, childScope),
+    Effect.result,
+  );
   if (createResult._tag === "Failure") {
     yield* Effect.logError("Failed to create provider instance", {
       instanceId: rawInstanceId,
@@ -427,6 +447,7 @@ const makeReconcile = <R>(input: {
   readonly state: RegistryState;
   readonly driversById: ReadonlyMap<ProviderDriverKind, AnyProviderDriver<R>>;
   readonly blockedReason: BlockedReason;
+  readonly prepareEnvironment?: PrepareProviderEnvironment | undefined;
   readonly parentScope: Scope.Scope;
 }): ((
   configMap: ProviderInstanceConfigMap,
@@ -538,6 +559,7 @@ const makeReconcile = <R>(input: {
         const result = yield* buildEntry({
           driversById,
           blockedReason,
+          prepareEnvironment: input.prepareEnvironment,
           parentScope,
           instanceId,
           rawInstanceId,
@@ -595,6 +617,7 @@ export const makeProviderInstanceRegistry = Effect.fn(
   readonly configMap: ProviderInstanceConfigMap;
   /** A reason to show instead of running a driver, such as an administrator's policy. */
   readonly blockedReason?: BlockedReason | undefined;
+  readonly prepareEnvironment?: PrepareProviderEnvironment | undefined;
 }): Effect.fn.Return<
   {
     readonly registry: ProviderInstanceRegistry["Service"];
@@ -628,6 +651,7 @@ export const makeProviderInstanceRegistry = Effect.fn(
     state,
     driversById,
     blockedReason: input.blockedReason ?? (() => undefined),
+    prepareEnvironment: input.prepareEnvironment,
     parentScope,
   });
   const configMapRef = yield* Ref.make(input.configMap);
@@ -793,6 +817,7 @@ export const layer = <R>(input: {
   readonly drivers: ReadonlyArray<AnyProviderDriver<R>>;
   readonly configMap: ProviderInstanceConfigMap;
   readonly blockedReason?: BlockedReason | undefined;
+  readonly prepareEnvironment?: PrepareProviderEnvironment | undefined;
 }): Layer.Layer<
   ProviderInstanceRegistry | ProviderInstanceRegistryMutator.ProviderInstanceRegistryMutator,
   never,

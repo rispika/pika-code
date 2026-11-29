@@ -14,7 +14,7 @@ import {
   SECRET_REQUEST_UNSAVED_NOTE,
   ThreadId,
   TurnItemId,
-} from "@t3tools/contracts";
+} from "@pikacode/contracts";
 import * as DateTime from "effect/DateTime";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
@@ -626,7 +626,7 @@ it("readThread includes completed user input answers in activity text", async ()
   }).pipe(Effect.provide(layer), Effect.runPromise);
 });
 
-it("readThread does not attribute the /compact T3 Code sends before a stale send to the user", async () => {
+it("readThread does not attribute the /compact Pika Code sends before a stale send to the user", async () => {
   const compactRunId = RunId.make("run-mcp-compact-on-return");
   const sendRunId = RunId.make("run-mcp-held-send");
   const compactMessageId = MessageId.make("message-mcp-compact-on-return");
@@ -850,7 +850,7 @@ it("readThread returns the newest items that fit the response budget", async () 
         thread: undefined,
         client: {
           sessionId: "laptop",
-          label: "T3 Code · laptop",
+          label: "Pika Code · laptop",
           access: "auto",
           linked: true,
         },
@@ -873,7 +873,7 @@ it("readThread returns the newest items that fit the response budget", async () 
     expect(outside.items.at(-1)?.position).toBe(99);
     expect(outside.earlierPosition).toBe(outside.items[0]?.position);
     expect(outside.hasMore).toBe(false);
-    // The t3 thread CLI pages forward from here, following only hasMore.
+    // The pika thread CLI pages forward from here, following only hasMore.
     expect(fromStart.items[0]?.position).toBe(0);
     expect(fromStart.hasMore).toBe(true);
     expect(fromStart.nextPosition).toBe(fromStart.items.at(-1)?.position);
@@ -1399,7 +1399,7 @@ it("requestSecret saves a pasted value to a file without opening a card", async 
     readonly requestKey: string;
     readonly value: string;
   }> = [];
-  const file = "/home/user/.t3/userdata/secrets/files/0123456789abcdef0123456789abcdef";
+  const file = "/home/user/.pikacode/userdata/secrets/files/0123456789abcdef0123456789abcdef";
 
   const layer = layerOrchestratorService.pipe(
     Layer.provide(
@@ -1444,7 +1444,7 @@ it("requestSecret saves a pasted value to a file without opening a card", async 
     Effect.map((snapshots) => {
       const found = snapshots.find(
         (snapshot) =>
-          snapshot.id === "t3_secret_requests_total" &&
+          snapshot.id === "pika_secret_requests_total" &&
           snapshot.attributes?.status === "saved_pasted",
       );
       return found?.type === "Counter" ? Number(found.state.count) : 0;
@@ -1747,8 +1747,8 @@ it("requestSecret delivers a fields card as one file per field", async () => {
     readonly secretStatus?: string;
   }> = [];
   const files = {
-    email: "/home/user/.t3/userdata/secrets/files/0123456789abcdef0123456789abcdef",
-    password: "/home/user/.t3/userdata/secrets/files/fedcba9876543210fedcba9876543210",
+    email: "/home/user/.pikacode/userdata/secrets/files/0123456789abcdef0123456789abcdef",
+    password: "/home/user/.pikacode/userdata/secrets/files/fedcba9876543210fedcba9876543210",
   };
   const projection = () => {
     const card = dispatched.find((command) => command.type === "secret_request.record");

@@ -2,8 +2,8 @@ import {
   pinThreadRepository,
   unpinThreadRepository,
   type PinnedThreadRepository,
-} from "@t3tools/client-runtime/state/thread-repositories";
-import type { ScopedThreadRef } from "@t3tools/contracts";
+} from "@pikacode/client-runtime/state/thread-repositories";
+import type { ScopedThreadRef } from "@pikacode/contracts";
 import { create } from "zustand";
 
 const NO_PINS: ReadonlyArray<PinnedThreadRepository> = Object.freeze([]);

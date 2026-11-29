@@ -1,0 +1,9 @@
+<!-- The Pika mark, full bleed, so it renders as large as other apps' status bar icons. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="120" android:viewportHeight="120">
+    <group android:translateX="-2.5" android:translateY="-6">
+        <path android:fillColor="#FFFFFFFF"
+            android:pathData="M22.60,-37.80L22.60,-59.20L34.80,-59.20Q37.50,-59.20 40.00,-58.80Q42.50,-58.40 44.40,-57.25Q46.30,-56.10 47.45,-54.00Q48.60,-51.90 48.60,-48.50Q48.60,-45.10 47.45,-43.00Q46.30,-40.90 44.40,-39.75Q42.50,-38.60 40.00,-38.20Q37.50,-37.80 34.80,-37.80ZM6.90,-71.40L6.90,-0.00L22.60,-0.00L22.60,-25.60L39.10,-25.60Q45.80,-25.60 50.50,-27.55Q55.20,-29.50 58.15,-32.70Q61.10,-35.90 62.45,-40.05Q63.80,-44.20 63.80,-48.50Q63.80,-52.90 62.45,-57.00Q61.10,-61.10 58.15,-64.30Q55.20,-67.50 50.50,-69.45Q45.80,-71.40 39.10,-71.40Z" />
+    </group>
+</vector>

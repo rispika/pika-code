@@ -1,4 +1,4 @@
-import { markdownLinkDestinationScanner } from "@t3tools/shared/markdownLinks";
+import { markdownLinkDestinationScanner } from "@pikacode/shared/markdownLinks";
 import * as Effect from "effect/Effect";
 import { Atom } from "effect/reactivity";
 import { GITHUB_EMOJI_ALIASES } from "./githubEmojiAliases.ts";

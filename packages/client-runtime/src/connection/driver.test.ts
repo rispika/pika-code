@@ -1,4 +1,4 @@
-import { EnvironmentId } from "@t3tools/contracts";
+import { EnvironmentId } from "@pikacode/contracts";
 import { describe, expect, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -127,7 +127,7 @@ describe("ConnectionDriver", () => {
         reason: "permission",
         hop: "relay",
         failureCause: "not_linked",
-        detail: "The host is not linked to T3 Connect.",
+        detail: "The host is not linked to Pika Connect.",
       }),
     };
     const unreachable = {

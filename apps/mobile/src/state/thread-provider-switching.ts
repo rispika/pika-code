@@ -1,6 +1,6 @@
-import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
-import { threadSupportsProviderHandoff } from "@t3tools/client-runtime/state/thread-workflows";
-import type { ThreadStructure } from "@t3tools/client-runtime/state/models";
+import type { EnvironmentThreadShell } from "@pikacode/client-runtime/state/shell";
+import { threadSupportsProviderHandoff } from "@pikacode/client-runtime/state/thread-workflows";
+import type { ThreadStructure } from "@pikacode/client-runtime/state/models";
 
 type ThreadStartMarkers = Pick<
   EnvironmentThreadShell,

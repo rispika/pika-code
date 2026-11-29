@@ -1,6 +1,6 @@
 import { useAtomValue } from "@effect/atom-react";
-import { scopeThreadRef } from "@t3tools/client-runtime/environment";
-import { isAtomCommandInterrupted } from "@t3tools/client-runtime/state/runtime";
+import { scopeThreadRef } from "@pikacode/client-runtime/environment";
+import { isAtomCommandInterrupted } from "@pikacode/client-runtime/state/runtime";
 import {
   type EnvironmentId,
   type HostPressure,
@@ -9,7 +9,7 @@ import {
   type RunId,
   hostPressureRanking,
   severeHostPressureKinds,
-} from "@t3tools/contracts";
+} from "@pikacode/contracts";
 import { useGT } from "gt-react-native";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
@@ -79,7 +79,7 @@ function WarningTitle(props: { readonly title: string }) {
         size={14}
         tintColorClassName="accent-warning-foreground"
       />
-      <AppText textRole="footnote" className="min-w-0 flex-1 font-t3-medium text-foreground">
+      <AppText textRole="footnote" className="min-w-0 flex-1 font-pika-medium text-foreground">
         {props.title}
       </AppText>
     </View>
@@ -132,7 +132,7 @@ function kindExplanation(gt: GT, kind: HostPressureKind, pressure: HostPressure 
       return pressure === null || pressure.diskFreeBytes === null
         ? gt("Agents fail once the disk is full. Remove worktrees you no longer need.")
         : gt(
-            "{free} left where T3 Code keeps its data and worktrees. Agents fail once it is full. Remove worktrees you no longer need.",
+            "{free} left where Pika Code keeps its data and worktrees. Agents fail once it is full. Remove worktrees you no longer need.",
             { free: formatBytes(pressure.diskFreeBytes) },
           );
     case "cpu":
@@ -187,7 +187,7 @@ function MachinesDetails(props: { readonly strained: ReadonlyArray<Strained> }) 
       {props.strained.map((entry) => (
         <View key={entry.environmentId} className="gap-2 border-t border-border pt-2">
           <View className="gap-0.5">
-            <AppText textRole="footnote" className="font-t3-medium text-foreground">
+            <AppText textRole="footnote" className="font-pika-medium text-foreground">
               {entry.label}
             </AppText>
             {kinds.length > 1 ? (
@@ -294,7 +294,7 @@ function HostPressureAgentRow(props: {
           }}
           className={`active:opacity-70 ${stopping ? "opacity-50" : ""}`}
         >
-          <AppText textRole="footnote" className="font-t3-medium text-danger-foreground">
+          <AppText textRole="footnote" className="font-pika-medium text-danger-foreground">
             {stopping ? gt("Stopping...") : gt("Force stop")}
           </AppText>
         </Pressable>

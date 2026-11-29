@@ -1,0 +1,4 @@
+interface:
+  display_name: "Test Pika Mobile"
+  short_description: "Test iOS and Android in Pika's Device panel"
+  default_prompt: "Use $test-pika-mobile to verify the affected native mobile flow through Pika's Device panel and AgentDevice."

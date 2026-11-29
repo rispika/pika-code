@@ -7,7 +7,7 @@ import {
   terminalSequenceStateAfter,
   TerminalSessionSnapshot,
   ThreadId,
-} from "@t3tools/contracts";
+} from "@pikacode/contracts";
 
 import {
   applyTerminalAttachStreamEvent,

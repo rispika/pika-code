@@ -1,0 +1,4 @@
+interface:
+  display_name: "Pika App Testing"
+  short_description: "Test web and desktop in Pika's Browser panel"
+  default_prompt: "Use $test-pika-app to verify the affected web or desktop flow through Pika's Browser panel."

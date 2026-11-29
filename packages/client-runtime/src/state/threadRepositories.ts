@@ -4,7 +4,7 @@ import {
   repositoryRewindCheckpoint,
   TASK_FOLDER_DEFAULT_REPOSITORIES_MAX,
   type TaskFolder,
-} from "@t3tools/contracts";
+} from "@pikacode/contracts";
 import type {
   CheckpointScopeId,
   OrchestrationV2Checkpoint,
@@ -15,8 +15,8 @@ import type {
   ThreadTurnRepositoryDiff,
   VcsStatusResult,
   WorkspaceFolder,
-} from "@t3tools/contracts";
-import { fileBasename, isAbsolutePath } from "@t3tools/shared/path";
+} from "@pikacode/contracts";
+import { fileBasename, isAbsolutePath } from "@pikacode/shared/path";
 
 type ChangedFiles = OrchestrationV2Checkpoint["files"];
 

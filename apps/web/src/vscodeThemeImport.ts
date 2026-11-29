@@ -1,4 +1,4 @@
-import { splitsSurrogatePair } from "@t3tools/shared/assistantCitations";
+import { splitsSurrogatePair } from "@pikacode/shared/assistantCitations";
 import { parse, type ParseError } from "jsonc-parser";
 import { msg } from "gt-react";
 

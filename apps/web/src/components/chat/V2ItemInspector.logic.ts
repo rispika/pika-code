@@ -1,4 +1,4 @@
-import type { OrchestrationV2FileChangeDetail } from "@t3tools/contracts";
+import type { OrchestrationV2FileChangeDetail } from "@pikacode/contracts";
 
 import { formatWorkspaceRelativePath } from "../../filePathDisplay";
 

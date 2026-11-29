@@ -14,15 +14,15 @@ import {
   type UsageLimitSourceId,
   isSecretReference,
   secretSettingsFields,
-} from "@t3tools/contracts";
+} from "@pikacode/contracts";
 import * as Predicate from "effect/Predicate";
-import { acpRegistryClient } from "@t3tools/provider-acp-registry/client";
-import { cursorClient } from "@t3tools/provider-cursor/client";
-import { grokClient } from "@t3tools/provider-grok/client";
-import { kiroClient } from "@t3tools/provider-kiro/client";
-import { museClient } from "@t3tools/provider-muse/client";
-import { openCodeClient } from "@t3tools/provider-opencode/client";
-import { piClient } from "@t3tools/provider-pi/client";
+import { acpRegistryClient } from "@pikacode/provider-acp-registry/client";
+import { cursorClient } from "@pikacode/provider-cursor/client";
+import { grokClient } from "@pikacode/provider-grok/client";
+import { kiroClient } from "@pikacode/provider-kiro/client";
+import { museClient } from "@pikacode/provider-muse/client";
+import { openCodeClient } from "@pikacode/provider-opencode/client";
+import { piClient } from "@pikacode/provider-pi/client";
 import {
   readSecretFieldValues,
   SOURCE_CONTROL_HOST_SECRET_FIELDS,
@@ -252,6 +252,11 @@ function mapSecretFieldGroups(
 
   return {
     ...settings,
+    networkProxy: mapFields(
+      settings.networkProxy,
+      ["password"],
+      () => "network-proxy-password",
+    ) as ServerSettings["networkProxy"],
     cloudSpeechCredentials: mapFields(
       settings.cloudSpeechCredentials,
       voiceSecretFields,

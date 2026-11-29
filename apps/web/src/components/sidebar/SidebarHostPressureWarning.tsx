@@ -1,5 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
-import { scopeThreadRef } from "@t3tools/client-runtime/environment";
+import { scopeThreadRef } from "@pikacode/client-runtime/environment";
 import {
   type EnvironmentId,
   type HostPressure,
@@ -7,7 +7,7 @@ import {
   type HostPressureKind,
   hostPressureRanking,
   severeHostPressureKinds,
-} from "@t3tools/contracts";
+} from "@pikacode/contracts";
 import { useNavigate } from "@tanstack/react-router";
 import { T, useGT } from "gt-react";
 import { TriangleAlertIcon } from "lucide-react";
@@ -131,7 +131,7 @@ function kindExplanation(gt: GT, kind: HostPressureKind, pressure: HostPressure 
       return pressure === null || pressure.diskFreeBytes === null
         ? gt("Agents fail once the disk is full. Remove worktrees you no longer need.")
         : gt(
-            "{free} left where T3 Code keeps its data and worktrees. Agents fail once it is full. Remove worktrees you no longer need.",
+            "{free} left where Pika Code keeps its data and worktrees. Agents fail once it is full. Remove worktrees you no longer need.",
             { free: formatBytes(pressure.diskFreeBytes) },
           );
     case "cpu":

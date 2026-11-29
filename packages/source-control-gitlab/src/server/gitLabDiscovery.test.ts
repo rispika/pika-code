@@ -1,15 +1,15 @@
 import {
   parseGitRemoteHost,
   unknownRemoteProvider,
-} from "@t3tools/source-control-core/shared/definition";
+} from "@pikacode/source-control-core/shared/definition";
 import {
   probeSourceControlProvider,
   refineUnknownRemoteProvider,
-} from "@t3tools/source-control-core/server/discovery";
-import * as HostProcess from "@t3tools/shared/HostProcess";
-import { SpawnExecutableResolution } from "@t3tools/shared/shell";
-import { processOutput } from "@t3tools/source-control-testing/TestSourceControlHost";
-import { VcsProcessSpawnError } from "@t3tools/contracts";
+} from "@pikacode/source-control-core/server/discovery";
+import * as HostProcess from "@pikacode/shared/HostProcess";
+import { SpawnExecutableResolution } from "@pikacode/shared/shell";
+import { processOutput } from "@pikacode/source-control-testing/TestSourceControlHost";
+import { VcsProcessSpawnError } from "@pikacode/contracts";
 import { assert, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";

@@ -3,7 +3,7 @@ import type {
   ContextMenuItem,
   ContextMenuSource,
   LocalApi,
-} from "@t3tools/contracts";
+} from "@pikacode/contracts";
 import { msg } from "gt-react";
 
 import { isWebUrl } from "./browser/webUrl";
